@@ -1,0 +1,362 @@
+<title>RiceCare</title>
+<meta name="claude:search" content="Clickable mobile app prototype for RiceCare, a rice crop disease information tool. Farmers log in, upload a photo of a rice plant, tick the symptoms they see, and get possible matching rice diseases with reference illustrations, likely causes and suggested next steps, then save the report to a history log. Shown in a phone frame beside the process flow steps. Similar to a plant disease identifier or crop health app.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: left column explains the prototype and tracks the process-flow step; right column is a phone-sized app. Under 880px the app fills the screen. */
+:root{
+  --bg:#e9eee7; --surface:#ffffff; --ink:#16261b; --muted:#566a5c; --line:#d3dccf;
+  --accent:#2c6a3a; --accent-ink:#ffffff; --accent-soft:#e1efdf; --straw:#b98a1f; --straw-soft:#f6ecd0;
+  --warn:#a8481a; --warn-soft:#f8e4d8; --shadow:rgba(22,38,27,.14);
+  --display:'Bricolage Grotesque','Inter',system-ui,sans-serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1610; --surface:#17221a; --ink:#e5efe6; --muted:#9db1a2; --line:#2a3b2e;
+  --accent:#72c180; --accent-ink:#0c1a10; --accent-soft:#1f3425; --straw:#e0b94d; --straw-soft:#3a3016;
+  --warn:#f0a070; --warn-soft:#3c2518; --shadow:rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1610; --surface:#17221a; --ink:#e5efe6; --muted:#9db1a2; --line:#2a3b2e;
+  --accent:#72c180; --accent-ink:#0c1a10; --accent-soft:#1f3425; --straw:#e0b94d; --straw-soft:#3a3016;
+  --warn:#f0a070; --warn-soft:#3c2518; --shadow:rgba(0,0,0,.5); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage{height:100%;max-width:960px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:40px;align-items:center}
+.side{min-width:0}
+.side h1{font-family:var(--display);font-size:2.6rem;line-height:1.05;margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+.side p{color:var(--muted);margin:0 0 22px;max-width:44ch}
+.track{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.track li{display:flex;gap:12px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--muted);font-size:.9rem}
+.track li i{width:10px;height:10px;border-radius:50%;border:2px solid var(--line);flex:none}
+.track li.done i{background:var(--accent);border-color:var(--accent)}
+.track li.on{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.track li.on i{background:var(--straw);border-color:var(--straw)}
+.note{margin-top:20px;font-size:.82rem;color:var(--muted);max-width:44ch}
+.phone{height:min(100%,800px);max-height:100%;background:var(--surface);border:1px solid var(--line);border-radius:28px;box-shadow:0 18px 50px var(--shadow);display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.bar{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line);min-height:56px}
+.bar h2{font-family:var(--display);font-size:1.1rem;margin:0;flex:1;letter-spacing:-.01em}
+.bar .step{font-size:.72rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.ibtn{border:1px solid var(--line);background:var(--surface);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;font-size:1.1rem}
+#screen{flex:1;overflow-y:auto;padding:18px 16px 24px;min-height:0}
+.foot{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:8px;background:var(--surface)}
+.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:600;background:var(--accent);color:var(--accent-ink);width:100%;font-size:.95rem}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.straw{background:var(--straw);color:#1b1500}
+.btn:active{transform:translateY(1px)}
+h3{font-family:var(--display);font-size:1.5rem;line-height:1.15;margin:0 0 6px;letter-spacing:-.015em;text-wrap:balance}
+h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px;font-weight:600}
+.sub{color:var(--muted);margin:0 0 16px;font-size:.92rem}
+.field{display:grid;gap:5px;margin-bottom:12px}
+.field label{font-size:.82rem;font-weight:500}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;width:100%}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:18px}
+.tabs button{border:0;background:transparent;padding:9px;border-radius:9px;font-weight:600;color:var(--muted)}
+.tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px var(--shadow)}
+.hero{background:var(--accent);color:var(--accent-ink);border-radius:18px;padding:18px;margin-bottom:6px;display:grid;gap:10px}
+.hero b{font-family:var(--display);font-size:1.3rem;line-height:1.15}
+.hero span{opacity:.88;font-size:.9rem}
+.hero button{background:var(--accent-ink);color:var(--accent);border:0;border-radius:10px;padding:11px 14px;font-weight:600;justify-self:start}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px;margin-bottom:8px}
+.row svg,.row img{width:64px;height:40px;border-radius:8px;flex:none;object-fit:cover;background:var(--accent-soft)}
+.row div{min-width:0;flex:1}
+.row b{display:block;font-size:.95rem}
+.row small{color:var(--muted);display:block;font-size:.8rem;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:.88rem}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.drop{display:grid;place-items:center;gap:6px;text-align:center;border:2px dashed var(--line);border-radius:16px;padding:22px 12px;background:var(--bg);color:var(--muted);overflow:hidden}
+.drop img{width:100%;max-height:200px;object-fit:cover;border-radius:10px}
+.drop .links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.drop .links button,.drop .links label{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;font-weight:600;font-size:.85rem;color:var(--ink);cursor:pointer}
+.sym{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.sym input{margin-top:3px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+.sym.on{border-color:var(--accent);background:var(--accent-soft)}
+.card{border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden;background:var(--surface)}
+.card .ill{background:var(--accent-soft);display:block;width:100%}
+.card .in{padding:14px}
+.card h5{font-family:var(--display);font-size:1.15rem;margin:0 0 2px}
+.card .sci{font-style:italic;color:var(--muted);font-size:.82rem;margin-bottom:8px}
+.meter{display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;margin:6px 0 10px}
+.meter i{flex:1;height:6px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.meter i b{position:absolute;inset:0 auto 0 0;background:var(--straw)}
+.card ul,.plain ul{margin:4px 0 0;padding-left:18px}
+.card li,.plain li{margin-bottom:4px}
+.card summary{cursor:pointer;font-weight:600;padding:12px 14px}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--straw-soft);color:var(--ink)}
+.banner{border-radius:14px;padding:12px 14px;font-size:.88rem;margin-bottom:14px;background:var(--straw-soft);border:1px solid var(--straw)}
+.banner.warn{background:var(--warn-soft);border-color:var(--warn)}
+.center{display:grid;place-items:center;text-align:center;gap:12px;padding:50px 10px}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.check{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:1.6rem}
+@media (max-width:880px){
+  .stage{display:block}
+  .side{display:none}
+  .phone{height:100%;max-height:none;border-radius:20px}
+}
+</style>
+
+<div class="stage">
+  <aside class="side">
+    <h1>RiceCare</h1>
+    <p>Clickable prototype of the rice disease information flow. Tap through the phone to follow each step of the process.</p>
+    <ol class="track" id="track"></ol>
+    <p class="note">Guidance only, not a definitive diagnosis. Disease details here are general reference text for prototyping and should be checked with a local agriculture technician before the app is released. Reports live in memory and clear on reload.</p>
+  </aside>
+  <main class="phone" aria-label="RiceCare app prototype">
+    <div class="bar" id="bar"></div>
+    <div id="screen"></div>
+    <div class="foot" id="foot" hidden></div>
+  </main>
+</div>
+
+<script>
+(function(){
+var STEPS=['Login / Register','Dashboard','Upload photo and symptoms','Photo and details complete?','Match with disease database','Disease information','Recommended next steps','Save to history log'];
+
+var SYM=[
+ {id:'s1',t:'Diamond or spindle-shaped spots with a gray or white center',w:{blast:3,brown:1}},
+ {id:'s2',t:'Small oval brown spots, sometimes with a yellow ring',w:{brown:3,blast:1}},
+ {id:'s3',t:'Yellow to white stripes along the leaf edges, starting at the tip',w:{blb:3}},
+ {id:'s4',t:'Young plants wilting, leaves rolled or gray-green',w:{blb:2}},
+ {id:'s5',t:'Oval gray-green patches on the stem or sheath near the water line',w:{sheath:3}},
+ {id:'s6',t:'Leaves turning orange-yellow',w:{tungro:3}},
+ {id:'s7',t:'Plants shorter than neighbors, fewer tillers',w:{tungro:2,sheath:1}},
+ {id:'s8',t:'Neck of the panicle turns brown or gray, grains empty',w:{blast:3}},
+ {id:'s9',t:'Dark brown spots on the grains',w:{brown:2}},
+ {id:'s10',t:'Problem is spreading outward from one spot in the field',w:{blast:1,blb:1,sheath:1,tungro:1}}
+];
+var PARTS=['Leaves','Stem / sheath','Panicle / grains','Whole plant'];
+var PART_BONUS={'Leaves':['blast','blb','brown','tungro'],'Stem / sheath':['sheath'],'Panicle / grains':['blast','brown'],'Whole plant':['tungro','blb']};
+var STAGES=['Seedling','Tillering','Booting','Heading / flowering','Ripening'];
+var SPREAD=['A few plants','Patches','Most of the field'];
+
+var D={
+ blast:{name:'Rice blast',sci:'Fungus: Pyricularia oryzae',
+  desc:'Fungal disease that can attack leaves, nodes and the panicle neck. Leaf spots are typically diamond-shaped with a gray center and a brown edge.',
+  causes:['Fungal spores carried by wind and present on crop residue or seed','Long periods of leaf wetness, high humidity and cool nights','Heavy nitrogen fertilizer on a susceptible variety'],
+  steps:['Avoid adding extra nitrogen until you have advice.','Ask a technician about resistant varieties and whether treatment is needed at your crop stage.','Use clean seed and clear infected straw and stubble after harvest.']},
+ blb:{name:'Bacterial leaf blight',sci:'Bacterium: Xanthomonas oryzae pv. oryzae',
+  desc:'Bacterial disease that shows as water-soaked, yellow to white stripes with wavy edges running down from the leaf tip or edges. Young plants may wilt.',
+  causes:['Bacteria spread by rain splash, wind, irrigation water and contaminated tools','Wounds on leaves and roots, often after storms or transplanting','Excess nitrogen and standing water'],
+  steps:['Avoid moving water, tools and workers from this area to clean fields.','Hold off on extra nitrogen and ask a technician about water management.','Plan resistant varieties for the next season.']},
+ brown:{name:'Brown spot',sci:'Fungus: Bipolaris oryzae',
+  desc:'Fungal disease with small oval brown spots, often with a yellow halo, on leaves and sometimes dark spots on grains. It is often a sign the crop is stressed.',
+  causes:['Infected seed or crop residue','Nutrient-poor soil or low potassium','Water stress or uneven water supply'],
+  steps:['Ask a technician whether a soil test or balanced fertilizer plan makes sense.','Keep water supply as steady as you can.','Use clean, healthy seed next season.']},
+ sheath:{name:'Sheath blight',sci:'Fungus: Rhizoctonia solani',
+  desc:'Fungal disease that starts on the sheath near the water line as oval gray-green patches, then climbs the plant in humid, dense stands.',
+  causes:['Fungus surviving as small hard bodies that float in field water','Dense planting and thick canopy that stays humid','High nitrogen levels'],
+  steps:['Remove floating debris from the field water where you can.','Avoid extra nitrogen and ask about spacing for the next crop.','Ask a technician whether treatment is worthwhile at this stage.']},
+ tungro:{name:'Tungro',sci:'Virus spread by green leafhoppers',
+  desc:'Viral disease. Leaves turn yellow to orange, plants are stunted and produce fewer tillers. It spreads through insects, not through water or tools.',
+  causes:['Green leafhoppers carrying the virus from infected plants','Staggered planting that keeps susceptible plants available all season','Infected volunteer plants and stubble left in the field'],
+  steps:['Look for green leafhoppers and report what you see to a technician soon.','Ask about removing infected plants early and about planting in step with neighbors.','Plan tolerant varieties for the next season.']}
+};
+
+function leaf(kind,wide){
+ var base=kind==='tungro'?'#d8a233':'#5e9b47', m='';
+ var blade='<path d="M8 78 C80 18 205 28 294 74 C205 124 80 136 8 78Z" fill="'+base+'"/><path d="M12 78 C100 74 200 74 290 74" stroke="'+(kind==='tungro'?'#b8841d':'#3f7a31')+'" stroke-width="2" fill="none"/>';
+ if(kind==='blast'){[[90,60,-12],[140,88,10],[185,62,-8],[230,80,6]].forEach(function(p){m+='<g transform="rotate('+p[2]+' '+p[0]+' '+p[1]+')"><ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="17" ry="7" fill="#7a5632"/><ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="11" ry="3.6" fill="#d8d4b8"/></g>'})}
+ if(kind==='blb'){m='<path d="M294 74 C230 112 150 124 52 108 C100 106 120 100 150 98 C180 96 190 88 210 86 C240 84 266 80 294 74Z" fill="#ecd96e" opacity=".92"/><path d="M60 104 C120 108 180 100 240 80" stroke="#c9a94a" stroke-width="2" fill="none"/>'}
+ if(kind==='brown'){[[70,70],[105,92],[130,58],[165,80],[200,64],[232,84],[150,102],[110,70]].forEach(function(p){m+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="8" fill="#e0cd5a" opacity=".85"/><ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="5" ry="3.4" fill="#7a4624"/>'})}
+ if(kind==='sheath'){blade='<rect x="16" y="52" width="268" height="46" rx="23" fill="#86b862"/><path d="M16 75 H284" stroke="#659a45" stroke-width="2"/>';
+   [[70,70,24,14],[140,66,30,17],[215,74,26,15]].forEach(function(p){m+='<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="'+p[2]+'" ry="'+p[3]+'" fill="#b6bf98" stroke="#8a6a37" stroke-width="3"/>'})}
+ if(kind==='tungro'){m='<path d="M40 78 C100 60 160 60 250 74 M60 94 C120 98 180 98 240 84" stroke="#e9c15a" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>'}
+ return '<svg class="ill" viewBox="0 0 300 156" role="img" aria-label="Illustration of '+(D[kind]?D[kind].name:'leaf')+' symptoms" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="156" fill="#dfe9d6"/>'+blade+m+'</svg>';
+}
+function thumb(kind){return leaf(kind).replace('class="ill"','')}
+function samplePhoto(){
+ var s=leaf('blast').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function today(){return new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})}
+
+var S={screen:'login',mode:'login',user:null,photo:null,syms:{},part:'',stage:'',spread:'',notes:'',missing:[],result:null,sel:null,saved:false,
+ history:[
+  {id:1,date:'Dec 2, 2026',example:true,top:'Brown spot',part:'Leaves',stage:'Tillering',photo:null,result:null,kind:'brown'},
+  {id:2,date:'Nov 20, 2026',example:true,top:'Rice blast',part:'Leaves',stage:'Booting',photo:null,result:null,kind:'blast'}
+ ]};
+var STEP_OF={login:0,dash:1,disease:1,report:2,incomplete:3,matching:4,results:5,steps:6,saved:7,history:7,entry:5};
+var timer=null;
+
+var $s=document.getElementById('screen'),$bar=document.getElementById('bar'),$foot=document.getElementById('foot'),$track=document.getElementById('track');
+
+function go(n){clearTimeout(timer);S.screen=n;render(true)}
+
+function compute(){
+ var sc={};
+ Object.keys(D).forEach(function(k){sc[k]={score:0,max:0}});
+ SYM.forEach(function(sy){Object.keys(sy.w).forEach(function(k){sc[k].max+=sy.w[k];if(S.syms[sy.id])sc[k].score+=sy.w[k]})});
+ var out=[];
+ Object.keys(D).forEach(function(k){
+  var x=sc[k]; if(x.score===0)return;
+  var bonus=(PART_BONUS[S.part]||[]).indexOf(k)>-1?1:0;
+  var ratio=Math.min(1,(x.score+bonus*0.5)/Math.max(1,x.max*0.7));
+  out.push({k:k,ratio:ratio,level:ratio>=0.75?'Strong':ratio>=0.4?'Moderate':'Weak'});
+ });
+ out.sort(function(a,b){return b.ratio-a.ratio});
+ return out.slice(0,3);
+}
+function validate(){
+ var m=[]; if(!S.photo)m.push('A photo of the affected rice plant');
+ if(!S.part)m.push('Which part of the plant is affected');
+ if(!Object.keys(S.syms).some(function(k){return S.syms[k]}))m.push('At least one symptom you can see');
+ return m;
+}
+function resetReport(){S.photo=null;S.syms={};S.part='';S.stage='';S.spread='';S.notes='';S.missing=[];S.result=null;S.saved=false}
+
+function bar(title,back,right){
+ return (back?'<button class="ibtn" data-act="'+back+'" aria-label="Back">&#8592;</button>':'')+'<h2>'+title+'</h2>'+(right||'<span class="step">Step '+(STEP_OF[S.screen]+1)+' of 8</span>');
+}
+function foot(html){if(html){$foot.hidden=false;$foot.innerHTML=html}else{$foot.hidden=true;$foot.innerHTML=''}}
+
+function vLogin(){
+ $bar.innerHTML='<h2>RiceCare</h2><span class="step">Step 1 of 8</span>';
+ foot('');
+ var reg=S.mode==='register';
+ return '<div style="padding-top:6px"><h3>'+(reg?'Create your account':'Welcome back')+'</h3><p class="sub">Check rice plant symptoms and keep a record of every report.</p>'+
+ '<div class="tabs"><button data-act="mode-login" class="'+(reg?'':'on')+'">Login</button><button data-act="mode-register" class="'+(reg?'on':'')+'">Register</button></div>'+
+ '<form id="authform" novalidate>'+(reg?'<div class="field"><label for="nm">Name</label><input id="nm" autocomplete="name" placeholder="Juan dela Cruz"></div>':'')+
+ '<div class="field"><label for="em">Mobile number or email</label><input id="em" autocomplete="username" placeholder="09xx xxx xxxx"></div>'+
+ '<div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Any password works in this prototype"></div>'+
+ '<button class="btn" type="submit">'+(reg?'Create account':'Login')+'</button></form>'+
+ '<p class="sub" style="margin-top:14px;text-align:center">Prototype: any entry, or none, will let you in.</p></div>';
+}
+function vDash(){
+ $bar.innerHTML='<h2>Hello, '+esc(S.user)+'</h2><button class="ibtn" data-act="history" aria-label="History">&#9776;</button>';
+ foot('');
+ var h=S.history.slice(0,3).map(function(e){return '<button class="row" data-act="entry:'+e.id+'">'+(e.photo?'<img alt="" src="'+e.photo+'">':thumb(e.kind||'blast'))+'<div><b>'+esc(e.top)+'</b><small>'+e.date+' &middot; '+esc(e.part)+(e.example?' &middot; example':'')+'</small></div></button>'}).join('');
+ var lib=Object.keys(D).map(function(k){return '<button class="row" data-act="disease:'+k+'">'+thumb(k)+'<div><b>'+D[k].name+'</b><small>'+D[k].sci+'</small></div></button>'}).join('');
+ return '<div class="hero"><b>See something odd on your rice?</b><span>Take a photo and tell us what you see.</span><button data-act="new">Start a report</button></div>'+
+ '<h4>Recent reports</h4>'+h+'<button class="chip" data-act="history" style="margin-top:2px">View all history</button>'+
+ '<h4>Rice disease library</h4>'+lib;
+}
+function vDisease(){
+ var d=D[S.sel];
+ $bar.innerHTML=bar(d.name,'dash','<span class="step">Library</span>');
+ foot('<button class="btn" data-act="new">Start a report</button>');
+ return leaf(S.sel).replace('class="ill"','class="ill" style="border-radius:14px;margin-bottom:12px"')+
+ '<p class="sci" style="font-style:italic;color:var(--muted);margin:0 0 8px">'+d.sci+'</p><p>'+d.desc+'</p>'+
+ '<h4>Possible causes</h4><div class="plain"><ul>'+d.causes.map(function(c){return '<li>'+c+'</li>'}).join('')+'</ul></div>'+
+ '<h4>Symptoms to look for</h4><div class="plain"><ul>'+SYM.filter(function(sy){return sy.w[S.sel]>=2}).map(function(sy){return '<li>'+sy.t+'</li>'}).join('')+'</ul></div>'+
+ '<p class="sub" style="margin-top:14px">Illustration only. Real plants vary in how symptoms look.</p>';
+}
+function vReport(){
+ $bar.innerHTML=bar('New report','dash');
+ foot('<button class="btn" data-act="check">Check my report</button>');
+ var ph=S.photo?'<img alt="Your rice plant photo" src="'+S.photo+'"><div class="links"><label>Retake<input type="file" accept="image/*" capture="environment" id="file" hidden></label><button data-act="clearphoto">Remove</button></div>'
+  :'<b style="color:var(--ink)">Add a photo of the plant</b><span style="font-size:.85rem">Close-up, in daylight, with the affected leaf or stem in focus.</span><div class="links"><label>Take or choose photo<input type="file" accept="image/*" capture="environment" id="file" hidden></label><button data-act="sample">Use sample photo</button></div>';
+ function chips(arr,key){return '<div class="chips">'+arr.map(function(x){return '<button class="chip'+(S[key]===x?' on':'')+'" data-act="set:'+key+':'+x+'" aria-pressed="'+(S[key]===x)+'">'+x+'</button>'}).join('')+'</div>'}
+ return '<h4 style="margin-top:0">1. Photo</h4><div class="drop">'+ph+'</div>'+
+ '<h4>2. What part looks affected?</h4>'+chips(PARTS,'part')+
+ '<h4>Growth stage <span style="text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></h4>'+chips(STAGES,'stage')+
+ '<h4>How much of the field? <span style="text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></h4>'+chips(SPREAD,'spread')+
+ '<h4>3. What do you see?</h4>'+SYM.map(function(sy){var on=!!S.syms[sy.id];return '<label class="sym'+(on?' on':'')+'"><input type="checkbox" data-sym="'+sy.id+'"'+(on?' checked':'')+'><span>'+sy.t+'</span></label>'}).join('')+
+ '<h4>Notes <span style="text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></h4><div class="field"><textarea id="notes" rows="3" placeholder="When did you first notice it? Recent rain, fertilizer, new seed?">'+esc(S.notes)+'</textarea></div>';
+}
+function vIncomplete(){
+ $bar.innerHTML=bar('Report incomplete','report');
+ foot('<button class="btn" data-act="report">Retake photo or add details</button>');
+ return '<div class="banner warn"><b>We need a little more to compare your plant.</b></div><h4 style="margin-top:0">Still missing</h4><div class="plain"><ul>'+S.missing.map(function(m){return '<li>'+m+'</li>'}).join('')+'</ul></div>'+
+ '<h4>Photo tips</h4><div class="plain"><ul><li>Hold the camera 20 to 30 cm from the leaf or stem.</li><li>Use daylight and avoid shadows.</li><li>Keep the affected part in focus.</li></ul></div>';
+}
+function vMatching(){
+ $bar.innerHTML=bar('Matching','',' ');
+ foot('');
+ clearTimeout(timer);
+ timer=setTimeout(function(){S.result=compute();go('results')},1800);
+ return '<div class="center"><div class="spin"></div><b>Comparing with the rice disease database</b><span class="sub">Looking at your symptoms, plant part and growth stage.</span></div>';
+}
+function matchCards(res){
+ if(!res||!res.length)return '<div class="banner warn"><b>No clear match found.</b><br>The symptoms you picked do not point to a disease in our library. This can happen with nutrient problems, pests or early symptoms.</div>';
+ return res.map(function(r,i){
+  var d=D[r.k];
+  var inner='<div class="in" style="padding-top:'+(i?0:14)+'px">'+(i?'':'')+'<div class="meter"><span>'+r.level+' symptom match</span><i><b style="width:'+Math.round(r.ratio*100)+'%"></b></i></div><p style="margin:0 0 8px">'+d.desc+'</p>'+
+   '<b style="font-size:.85rem">Possible causes</b><ul>'+d.causes.map(function(c){return '<li>'+c+'</li>'}).join('')+'</ul></div>';
+  if(i===0)return '<div class="card">'+leaf(r.k)+'<div class="in" style="padding-bottom:0"><span class="tag">Closest match</span><h5 style="margin-top:6px">'+d.name+'</h5><div class="sci">'+d.sci+'</div></div>'+inner+'</div>';
+  return '<details class="card"><summary>'+d.name+' <span class="tag">'+r.level+'</span></summary>'+leaf(r.k)+inner+'</details>';
+ }).join('');
+}
+function vResults(){
+ $bar.innerHTML=bar('Possible matches','report');
+ foot('<button class="btn" data-act="steps">See recommended next steps</button>');
+ return '<div class="banner"><b>Guidance, not a diagnosis.</b> These are possible matches based on what you reported.</div>'+
+ (S.photo?'<img alt="Your photo" src="'+S.photo+'" style="width:100%;max-height:150px;object-fit:cover;border-radius:12px;margin-bottom:14px">':'')+
+ matchCards(S.result)+'<p class="sub">Illustrations are for reference. Compare them with your plant carefully.</p>';
+}
+function vSteps(){
+ $bar.innerHTML=bar('Next steps','results');
+ var top=S.result&&S.result[0];
+ foot('<button class="btn" data-act="save">Save report to history</button>');
+ var specific=top?'<h4 style="margin-top:0">For '+D[top.k].name.toLowerCase()+'</h4><div class="plain"><ul>'+D[top.k].steps.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>':'';
+ return '<div class="banner warn"><b>Not sure? Ask a person.</b><br>If you are uncertain, consult an agriculture technician or extension worker. Bring this report and your photo.</div>'+specific+
+ '<h4>For any rice problem</h4><div class="plain"><ul><li>Take new photos every two to three days to see whether it is spreading.</li><li>Mark the affected area and note when you first saw it.</li><li>Clean boots and tools before moving to another field.</li><li>Do not apply chemicals before you know what you are treating.</li></ul></div>';
+}
+function vSaved(){
+ $bar.innerHTML=bar('Report saved','','<span class="step">Step 8 of 8</span>');
+ foot('<button class="btn" data-act="history">View history</button><button class="btn alt" data-act="new">Start another report</button>');
+ return '<div class="center"><div class="check">&#10003;</div><h3>Saved to your history</h3><p class="sub">You can reopen this report any time from the dashboard.</p></div>';
+}
+function vHistory(){
+ $bar.innerHTML=bar('History','dash','<span class="step">Step 8 of 8</span>');
+ foot('<button class="btn" data-act="new">Start a report</button>');
+ return S.history.map(function(e){return '<button class="row" data-act="entry:'+e.id+'">'+(e.photo?'<img alt="" src="'+e.photo+'">':thumb(e.kind||'blast'))+'<div><b>'+esc(e.top)+'</b><small>'+e.date+' &middot; '+esc(e.part)+(e.stage?' &middot; '+esc(e.stage):'')+(e.example?' &middot; example':'')+'</small></div></button>'}).join('');
+}
+function vEntry(){
+ var e=S.history.filter(function(x){return x.id===S.sel})[0];
+ $bar.innerHTML=bar('Saved report','history','<span class="step">'+e.date+'</span>');
+ foot('');
+ var res=e.result||(e.kind?[{k:e.kind,ratio:.8,level:'Strong'}]:[]);
+ return (e.example?'<div class="banner">Example entry for the prototype.</div>':'')+(e.photo?'<img alt="Report photo" src="'+e.photo+'" style="width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-bottom:12px">':'')+
+ '<p class="sub">'+esc(e.part)+(e.stage?' &middot; '+esc(e.stage):'')+(e.spread?' &middot; '+esc(e.spread):'')+'</p>'+(e.notes?'<p>'+esc(e.notes)+'</p>':'')+matchCards(res);
+}
+
+var V={login:vLogin,dash:vDash,disease:vDisease,report:vReport,incomplete:vIncomplete,matching:vMatching,results:vResults,steps:vSteps,saved:vSaved,history:vHistory,entry:vEntry};
+
+function render(top){
+ var y=$s.scrollTop;
+ $s.innerHTML=V[S.screen]();
+ $s.scrollTop=top?0:y;
+ var cur=STEP_OF[S.screen];
+ $track.innerHTML=STEPS.map(function(t,i){return '<li class="'+(i<cur?'done':i===cur?'on':'')+'"><i></i>'+t+'</li>'}).join('');
+}
+
+document.addEventListener('click',function(ev){
+ var t=ev.target.closest('[data-act]'); if(!t)return;
+ var a=t.getAttribute('data-act'),p=a.split(':');
+ if(a==='mode-login'||a==='mode-register'){S.mode=a.split('-')[1];render();return}
+ if(p[0]==='disease'){S.sel=p[1];go('disease');return}
+ if(p[0]==='entry'){S.sel=+p[1];go('entry');return}
+ if(p[0]==='set'){var v=p.slice(2).join(':');S[p[1]]=S[p[1]]===v?'':v;render();return}
+ if(a==='new'){resetReport();go('report');return}
+ if(a==='sample'){S.photo=samplePhoto();render();return}
+ if(a==='clearphoto'){S.photo=null;render();return}
+ if(a==='check'){S.missing=validate();if(S.missing.length)go('incomplete');else go('matching');return}
+ if(a==='save'){
+  var top=S.result&&S.result[0];
+  S.history.unshift({id:Date.now(),date:today(),top:top?D[top.k].name:'No clear match',part:S.part,stage:S.stage,spread:S.spread,notes:S.notes,photo:S.photo,result:S.result,kind:top?top.k:'blast'});
+  go('saved');return}
+ if(V[a]){go(a)}
+});
+document.addEventListener('change',function(ev){
+ var t=ev.target;
+ if(t.id==='file'&&t.files&&t.files[0]){S.photo=URL.createObjectURL(t.files[0]);render();return}
+ if(t.dataset&&t.dataset.sym){S.syms[t.dataset.sym]=t.checked;t.closest('.sym').classList.toggle('on',t.checked)}
+});
+document.addEventListener('input',function(ev){if(ev.target.id==='notes')S.notes=ev.target.value});
+document.addEventListener('submit',function(ev){
+ ev.preventDefault();
+ var n=document.getElementById('nm'),e=document.getElementById('em');
+ S.user=(n&&n.value.trim())||(e&&e.value.trim().split('@')[0])||'Farmer';
+ go('dash');
+});
+render(true);
+})();
+</script>
